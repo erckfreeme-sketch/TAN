@@ -86,27 +86,27 @@ st.markdown(
     <style>
     .block-container, .stMainBlockContainer {{ padding-top: 6rem !important; max-width: 1400px; }}
     h1.neon-title {{ color: {C['magenta']}; font-size: 2rem; margin: 0; padding: .25rem 0 .1rem 0; line-height: 1.35; overflow: visible; }}
-    p.neon-sub {{ color: {C['muted']}; margin: 0 0 .6rem 0; font-size: .9rem; }}
+    p.neon-sub {{ opacity: .7; margin: 0 0 .6rem 0; font-size: .9rem; }}
     .neon-card {{
-        background: {C['bg_card']}; border: 1px solid {C['border']};
+        background: rgba(128,128,128,.10); border: 1px solid rgba(128,128,128,.35);
         border-radius: 14px; padding: 12px 16px; margin-bottom: 10px;
     }}
     .neon-card h4 {{ color: {C['magenta']}; margin: 0 0 6px 0; font-size: .95rem; }}
     .pill-row {{ display: flex; justify-content: space-between;
-        font-size: .8rem; font-weight: 700; color: {C['text']}; margin-bottom: 3px; }}
+        font-size: .8rem; font-weight: 700; margin-bottom: 3px; }}
     .pill-val {{ color: var(--accent); }}
-    .pill-track {{ background: {C['track']}; border-radius: 999px; height: 20px; width: 100%; }}
+    .pill-track {{ background: rgba(128,128,128,.25); border-radius: 999px; height: 20px; width: 100%; }}
     .pill-fill {{ background: var(--accent); border-radius: 999px; height: 20px;
         min-width: 40px; color: #fff; font-size: .72rem; font-weight: 700;
         display: flex; align-items: center; padding-left: 10px; box-sizing: border-box; }}
     .console {{
-        background: {C['bg_root']}; color: {C['gold']}; border-radius: 10px;
+        background: rgba(128,128,128,.14); color: color-mix(in srgb, #eab308 65%, currentColor); border-radius: 10px;
         padding: 10px 12px; font-family: Consolas, 'DejaVu Sans Mono', monospace;
         font-size: .8rem; white-space: pre-wrap; min-height: 190px;
     }}
     button[data-baseweb="tab"] {{ font-weight: 700; }}
     [class*="st-key-card_"] {{
-        background: {C['bg_card']}; border-radius: 14px;
+        background: rgba(128,128,128,.10); border-radius: 14px;
     }}
     .card-h {{ color: {C['magenta']}; margin: 0 0 6px 0; font-size: .95rem; font-weight: 700; }}
     </style>
@@ -193,7 +193,7 @@ def donut(pct, center_text, title, accent):
     fig = go.Figure(go.Pie(
         values=[max(pct, 0.001), max(100 - pct, 0.001)], hole=0.74, sort=False,
         direction="clockwise", rotation=0, textinfo="none", hoverinfo="skip",
-        marker=dict(colors=[accent, C["track"]], line=dict(width=0)),
+        marker=dict(colors=[accent, "rgba(128,128,128,0.25)"], line=dict(width=0)),
     ))
     fig.update_layout(
         showlegend=False, height=190, margin=dict(l=4, r=4, t=4, b=4),
@@ -202,7 +202,7 @@ def donut(pct, center_text, title, accent):
             dict(text=f"<b>{center_text}</b>", x=0.5, y=0.54, showarrow=False,
                  font=dict(size=20, color=accent)),
             dict(text=f"<b>{title}</b>", x=0.5, y=0.38, showarrow=False,
-                 font=dict(size=9, color=C["muted"])),
+                 font=dict(size=9, color="rgba(128,128,128,1)")),
         ],
     )
     return fig
@@ -214,7 +214,7 @@ def gauge_block(col, pct, center_text, title, caption, accent, key):
                         config={"displayModeBar": False})
         st.markdown(
             f"<div style='text-align:center;font-weight:700;font-size:.8rem;"
-            f"color:{C['text']};margin-top:-12px'>{caption}</div>",
+            f"margin-top:-12px'>{caption}</div>",
             unsafe_allow_html=True,
         )
 
@@ -231,13 +231,14 @@ def pill_bar(title, pct, value_text, accent):
 
 
 def plotly_dark(fig, title, xtitle, ytitle, height=430):
+    grid = "rgba(128,128,128,0.25)"
     fig.update_layout(
         title=dict(text=f"<b>{title}</b>", font=dict(color=C["magenta"], size=14)),
-        height=height, paper_bgcolor=C["bg_card"], plot_bgcolor=C["bg_root"],
-        font=dict(color=C["text"]), margin=dict(l=50, r=20, t=50, b=45),
-        xaxis=dict(title=xtitle, gridcolor=C["border"], griddash="dot", zerolinecolor=C["border"]),
-        yaxis=dict(title=ytitle, gridcolor=C["border"], griddash="dot", zerolinecolor=C["border"]),
-        legend=dict(bgcolor=C["bg_card"], bordercolor=C["border"], borderwidth=1),
+        height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=50, r=20, t=50, b=45),
+        xaxis=dict(title=xtitle, gridcolor=grid, griddash="dot", zerolinecolor=grid),
+        yaxis=dict(title=ytitle, gridcolor=grid, griddash="dot", zerolinecolor=grid),
+        legend=dict(bgcolor="rgba(0,0,0,0)", bordercolor=grid, borderwidth=1),
         hovermode="closest",
     )
     return fig
@@ -248,7 +249,7 @@ def schematic_svg(rc, xm, req, xeq, v2, a):
     yt, yb = 50, 150
     ym = (yt + yb) // 2
     x_in, x_rc, x_xm, x_ser, x_req, x_xeq, x_out = 70, 250, 340, 440, 540, 680, 800
-    wire, mag, gold, vio, txt = C["muted"], C["magenta"], C["gold"], C["violet"], C["text"]
+    wire, mag, gold, vio, txt = "currentColor", C["magenta"], C["gold"], C["violet"], "currentColor"
 
     def line(x1, y1, x2, y2):
         return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{wire}" stroke-width="2"/>'
@@ -271,7 +272,7 @@ def schematic_svg(rc, xm, req, xeq, v2, a):
         for i in range(4))
 
     parts = [
-        f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:{C["bg_card"]};border-radius:10px">',
+        f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;color:inherit">',
         line(x_in, yt, x_ser, yt), line(x_in, yb, x_out, yb),
         dot(x_in, yt), dot(x_in, yb),
         label(x_in - 12, ym - 6, f"V1'\n({v2})\na={a}", mag, "end"),
