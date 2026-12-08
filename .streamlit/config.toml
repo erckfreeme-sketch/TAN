@@ -5,6 +5,7 @@ backgroundColor = "#140e29"
 secondaryBackgroundColor = "#1e163b"
 textColor = "#f8fafc"
 font = "sans serif"
+borderColor = "#3e2f73"
 
 [server]
 headless = true

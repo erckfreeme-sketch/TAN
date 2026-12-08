@@ -84,8 +84,8 @@ INPUT_FIELDS = [
 st.markdown(
     f"""
     <style>
-    .block-container {{ padding-top: 1.6rem; max-width: 1400px; }}
-    h1.neon-title {{ color: {C['magenta']}; font-size: 2rem; margin: 0; padding: 0; }}
+    .block-container, .stMainBlockContainer {{ padding-top: 6rem !important; max-width: 1400px; }}
+    h1.neon-title {{ color: {C['magenta']}; font-size: 2rem; margin: 0; padding: .25rem 0 .1rem 0; line-height: 1.35; overflow: visible; }}
     p.neon-sub {{ color: {C['muted']}; margin: 0 0 .6rem 0; font-size: .9rem; }}
     .neon-card {{
         background: {C['bg_card']}; border: 1px solid {C['border']};
@@ -105,6 +105,10 @@ st.markdown(
         font-size: .8rem; white-space: pre-wrap; min-height: 190px;
     }}
     button[data-baseweb="tab"] {{ font-weight: 700; }}
+    [class*="st-key-card_"] {{
+        background: {C['bg_card']}; border-radius: 14px;
+    }}
+    .card-h {{ color: {C['magenta']}; margin: 0 0 6px 0; font-size: .95rem; font-weight: 700; }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -343,7 +347,7 @@ with tab1:
     left, right = st.columns([1, 3], gap="medium")
 
     with left:
-        st.markdown("<div class='neon-card'><h4>⚙️ Test & Nameplate Inputs</h4></div>",
+        st.markdown("<div class='neon-card'><div class='card-h'>⚙️ Test & Nameplate Inputs</div></div>",
                     unsafe_allow_html=True)
         st.selectbox("Benchmark Preset", list(PRESET_LABELS.keys()), key="preset",
                      on_change=on_preset_change)
@@ -372,30 +376,28 @@ with tab1:
             })
 
         with right:
-            st.markdown("<div class='neon-card'>", unsafe_allow_html=True)
-            g1, g2, g3, pills = st.columns([1, 1, 1, 2.4], gap="small")
-            gauge_block(g1, p["pf0"] * 100, f"{p['pf0']:.2f}", "NO-LOAD PF",
-                        "Excitation PF", C["magenta"], "g_pf0")
-            gauge_block(g2, p["I_c"] / p["I_oc"] * 100, f"{p['I_c'] / p['I_oc'] * 100:.0f}%",
-                        "CORE CURRENT", "Ic / Ioc Ratio", C["violet"], "g_ic")
-            gauge_block(g3, p["I_m"] / p["I_oc"] * 100, f"{p['I_m'] / p['I_oc'] * 100:.0f}%",
-                        "MAG CURRENT", "Im / Ioc Ratio", C["gold"], "g_im")
-            with pills:
-                tot = p["P_oc"] + p["P_sc"]
-                st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)
-                pill_bar("Core Loss Share (P_core / Total Loss)", p["P_oc"] / tot * 100,
-                         f"{p['P_oc']:.1f} W", C["magenta"])
-                pill_bar("FL Copper Loss Share (P_cu / Total Loss)", p["P_sc"] / tot * 100,
-                         f"{p['P_sc']:.1f} W", C["gold"])
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True, key="card_m1_gauges"):
+                g1, g2, g3, pills = st.columns([1, 1, 1, 2.4], gap="small")
+                gauge_block(g1, p["pf0"] * 100, f"{p['pf0']:.2f}", "NO-LOAD PF",
+                            "Excitation PF", C["magenta"], "g_pf0")
+                gauge_block(g2, p["I_c"] / p["I_oc"] * 100, f"{p['I_c'] / p['I_oc'] * 100:.0f}%",
+                            "CORE CURRENT", "Ic / Ioc Ratio", C["violet"], "g_ic")
+                gauge_block(g3, p["I_m"] / p["I_oc"] * 100, f"{p['I_m'] / p['I_oc'] * 100:.0f}%",
+                            "MAG CURRENT", "Im / Ioc Ratio", C["gold"], "g_im")
+                with pills:
+                    tot = p["P_oc"] + p["P_sc"]
+                    st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)
+                    pill_bar("Core Loss Share (P_core / Total Loss)", p["P_oc"] / tot * 100,
+                             f"{p['P_oc']:.1f} W", C["magenta"])
+                    pill_bar("FL Copper Loss Share (P_cu / Total Loss)", p["P_sc"] / tot * 100,
+                             f"{p['P_sc']:.1f} W", C["gold"])
 
-            st.markdown("<div class='neon-card'><h4>🔌 Live Referred Equivalent Circuit "
-                        "Schematic (LV Side Reference)</h4>", unsafe_allow_html=True)
-            st.markdown(schematic_svg(
-                f"{p['Rc_LV']:.1f} Ω", f"{p['Xm_LV']:.1f} Ω", f"{p['Req_LV']:.4f} Ω",
-                f"{p['Xeq_LV']:.4f} Ω", f"{p['V2']:.0f}V", f"{p['a']:.1f}"),
-                unsafe_allow_html=True)
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True, key="card_m1_schem"):
+                st.markdown("<div class='card-h'>🔌 Live Referred Equivalent Circuit Schematic (LV Side Reference)</div>", unsafe_allow_html=True)
+                st.markdown(schematic_svg(
+                    f"{p['Rc_LV']:.1f} Ω", f"{p['Xm_LV']:.1f} Ω", f"{p['Req_LV']:.4f} Ω",
+                    f"{p['Xeq_LV']:.4f} Ω", f"{p['V2']:.0f}V", f"{p['a']:.1f}"),
+                    unsafe_allow_html=True)
 
             tcol, lcol = st.columns([3, 2], gap="small")
             a2 = p["a"] ** 2
@@ -428,7 +430,7 @@ with tab1:
 with tab2:
     left, right = st.columns([1, 3], gap="medium")
     with left:
-        st.markdown("<div class='neon-card'><h4>🎛️ Interactive Load Controls</h4></div>",
+        st.markdown("<div class='neon-card'><div class='card-h'>🎛️ Interactive Load Controls</div></div>",
                     unsafe_allow_html=True)
         st.number_input("Rating (kVA)", key="m2_kVA", min_value=0.0, format="%.2f", step=None)
         st.number_input("Core Loss P_core (W)", key="m2_Pcore", min_value=0.0, format="%.2f", step=None)
@@ -458,19 +460,18 @@ with tab2:
             live_vr = vr_f(sim_x, sim_pf, is_lead)
             v2_term = V2r * (1.0 - live_vr / 100.0)
 
-            st.markdown("<div class='neon-card'>", unsafe_allow_html=True)
-            g1, g2, pills = st.columns([1, 1, 2.6], gap="small")
-            gauge_block(g1, live_eff, f"{live_eff:.1f}%", "EFFICIENCY",
-                        f"Peak @ x={x_peak:.2f}", C["magenta"], "g_eff")
-            gauge_block(g2, sim_x / 1.5 * 100, f"{sim_x * 100:.0f}%", "LOAD %",
-                        f"PF {sim_pf:.2f} {pf_type[:3]}", C["violet"], "g_load")
-            with pills:
-                st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)
-                pill_bar("Voltage Regulation Magnitude (|%VR|)", min(100.0, abs(live_vr) * 10),
-                         f"{live_vr:+.2f}%", C["gold"])
-                pill_bar("Secondary Terminal Voltage (V2)", min(100.0, v2_term / (V2r * 1.1) * 100),
-                         f"{v2_term:.1f} V", C["magenta"])
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True, key="card_m2_gauges"):
+                g1, g2, pills = st.columns([1, 1, 2.6], gap="small")
+                gauge_block(g1, live_eff, f"{live_eff:.1f}%", "EFFICIENCY",
+                            f"Peak @ x={x_peak:.2f}", C["magenta"], "g_eff")
+                gauge_block(g2, sim_x / 1.5 * 100, f"{sim_x * 100:.0f}%", "LOAD %",
+                            f"PF {sim_pf:.2f} {pf_type[:3]}", C["violet"], "g_load")
+                with pills:
+                    st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)
+                    pill_bar("Voltage Regulation Magnitude (|%VR|)", min(100.0, abs(live_vr) * 10),
+                             f"{live_vr:+.2f}%", C["gold"])
+                    pill_bar("Secondary Terminal Voltage (V2)", min(100.0, v2_term / (V2r * 1.1) * 100),
+                             f"{v2_term:.1f} V", C["magenta"])
 
             xs = np.linspace(0.02, 1.50, 250)
             e1 = [eff_f(x, 1.0) for x in xs]
@@ -510,7 +511,7 @@ with tab2:
 with tab3:
     left, right = st.columns([1, 3], gap="medium")
     with left:
-        st.markdown("<div class='neon-card'><h4>🛡️ Overcurrent Protection Sizing</h4></div>",
+        st.markdown("<div class='neon-card'><div class='card-h'>🛡️ Overcurrent Protection Sizing</div></div>",
                     unsafe_allow_html=True)
         I_load = st.slider("Peak Continuous Load (A)", 10.0, 250.0, 85.0, 1.0)
         sf = st.slider("Safety Factor (SF)", 1.00, 2.00, 1.25, 0.01)
@@ -524,15 +525,14 @@ with tab3:
     fault_levels = [100.0, 250.0, 500.0, 1000.0, 2000.0]
 
     with right:
-        st.markdown("<div class='neon-card'>", unsafe_allow_html=True)
-        g1, g2, g3 = st.columns(3)
-        gauge_block(g1, required_min / 600 * 100, f"{required_min:.0f}A", "MIN AMPACITY",
-                    "Required Rating", C["gold"], "g_req")
-        gauge_block(g2, fuse_rating / 400 * 100, f"{fuse_rating}A", "FUSE RATING",
-                    "Downstream Fuse", C["magenta"], "g_fuse")
-        gauge_block(g3, cb_rating / 600 * 100, f"{cb_rating}A", "BREAKER RATING",
-                    "Upstream CB", C["violet"], "g_cb")
-        st.markdown("</div>", unsafe_allow_html=True)
+        with st.container(border=True, key="card_m3_gauges"):
+            g1, g2, g3 = st.columns(3)
+            gauge_block(g1, required_min / 600 * 100, f"{required_min:.0f}A", "MIN AMPACITY",
+                        "Required Rating", C["gold"], "g_req")
+            gauge_block(g2, fuse_rating / 400 * 100, f"{fuse_rating}A", "FUSE RATING",
+                        "Downstream Fuse", C["magenta"], "g_fuse")
+            gauge_block(g3, cb_rating / 600 * 100, f"{cb_rating}A", "BREAKER RATING",
+                        "Upstream CB", C["violet"], "g_cb")
 
         if fuse_c == []:
             st.warning("Required rating exceeds the largest standard fuse (400 A); showing 400 A.")
@@ -618,7 +618,7 @@ with tab4:
     if st.button("🧪 Re-Run Automated 3-Dataset Validation Suite & Test Log"):
         st.toast("Validation suite re-run")
 
-    st.markdown("<div class='neon-card'><h4>1. Real Transformer Benchmark Validation Summary</h4></div>",
+    st.markdown("<div class='neon-card'><div class='card-h'>1. Real Transformer Benchmark Validation Summary</div></div>",
                 unsafe_allow_html=True)
     ds_rows = []
     for ds in REAL_DATASETS.values():
@@ -632,8 +632,8 @@ with tab4:
         "Dataset", "Turns Ratio (a)", "Rc (LV, Ω)", "Xm (LV, Ω)", "Req (HV, Ω)",
         "Xeq (HV, Ω)", "Peak Eff (%)"]), hide_index=True)
 
-    st.markdown("<div class='neon-card'><h4>2. Robustness Test Log (TC-01 to TC-05 Crash-Proofing "
-                "Matrix)</h4></div>", unsafe_allow_html=True)
+    st.markdown("<div class='neon-card'><div class='card-h'>2. Robustness Test Log (TC-01 to TC-05 Crash-Proofing "
+                "Matrix)</div></div>", unsafe_allow_html=True)
     st.dataframe(pd.DataFrame(
         [(t, i, e, "✓ PASSED" if ok else "✕ FAILED") for t, i, e, ok in run_robustness_tests()],
         columns=["Test ID", "Input Attempted", "Expected Crash-Proof Behavior", "Status"]),
